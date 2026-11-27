@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#111827;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--line2:#d1d5db;--hover:#f3f4f6;--accent:#F36B1D;--accent-soft:#fff1e8;
+--font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.45 var(--font)}
+button,input,select{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:54px 1fr;height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(90deg,#fff 0%,#fff 60%,#fff6ef 100%);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,24,40,.02),0 2px 10px rgba(16,24,40,.04);position:relative;z-index:10}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ff8a3d,#e2560c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;box-shadow:0 3px 10px rgba(243,107,29,.35)}
+.ttl{min-width:0;flex:0 1 auto}.ttl b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{display:block;font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.logo.img{width:auto;min-width:32px;max-width:120px;height:34px;background:none;box-shadow:none;border-radius:0;padding:0}
+.logo.img img{height:34px;width:auto;max-width:120px;object-fit:contain;display:block}
+header>*{flex-shrink:0}header .ttl{flex-shrink:1}
+.tabs button,.seg button,.btn{white-space:nowrap}
+@media (max-width:1560px){.find input{width:210px}.ttl span{max-width:200px}}
+@media (max-width:1380px){.ttl span{display:none}.find input{width:170px}.tabs button{padding:6px 10px}}
+.tabs{display:flex;gap:2px;background:var(--hover);padding:3px;border-radius:9px;margin-left:10px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--ink2);font-weight:600}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs .n{font-weight:500;color:var(--ink3);margin-left:4px;font-size:11px}.tabs .n.err{color:#dc2626}
+.sp{flex:1}
+.find{position:relative}
+.find input{width:300px;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px 0 30px;outline:none;background:var(--panel)}
+.find input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.find svg{position:absolute;left:10px;top:10px;opacity:.45}
+.btn{height:34px;border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;height:34px}
+.seg button{border:0;background:var(--panel);padding:0 11px;cursor:pointer;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.menu{position:relative}.dd{display:none;position:absolute;right:0;top:40px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-width:230px;z-index:70;padding:5px}
+.menu.open .dd{display:block}.dd button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer}
+.dd button:hover{background:var(--hover)}.dd small{display:block;color:var(--ink3);font-size:11px}
+main{display:grid;grid-template-columns:270px 1fr;min-height:0}
+main.nof{grid-template-columns:0 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+.sec h4 .cv{display:inline-block;transition:transform .15s;margin-right:6px;font-size:9px}
+.sec.closed h4 .cv{transform:rotate(-90deg)}.sec.closed>:not(h4){display:none}
+.sec.closed h4{margin:0}
+.sec h4 a{color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:2px 9px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--ink2);user-select:none;background:var(--panel)}
+.chip:hover{border-color:var(--ink3)}.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.chip i{width:9px;height:9px;border-radius:2px}.chip em{font-style:normal;color:var(--ink3);font-size:10.5px;font-weight:400}
+.tsel{max-height:260px;overflow:auto;margin:0 -4px}
+.tsel label{display:flex;align-items:center;gap:7px;padding:3px 5px;border-radius:5px;cursor:pointer;font:11.5px var(--mono);color:var(--ink2)}
+.tsel label:hover{background:var(--hover)}.tsel i{width:8px;height:8px;border-radius:2px;flex:none}
+.tsel input,.tg input{accent-color:var(--accent)}
+.tg{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--ink2)}
+#views{position:relative;min-width:0;min-height:0}
+.view{position:absolute;inset:0;display:none}.view.on{display:block}
+#cv{position:absolute;inset:0;cursor:grab;background:#f7f8fa;background-image:radial-gradient(#dfe3e8 1px,transparent 1.2px);background-size:24px 24px}
+#vp{transition:opacity .25s ease}#vp.fading{opacity:.25}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.dim .ew.lit .edge.flow{stroke-dasharray:10 4;animation:flow .9s linear infinite}
+.lane{stroke:none}.lane-lbl{font:800 12px var(--font);letter-spacing:.12em;text-transform:uppercase}
+.lane-sub{font:600 11px var(--font);fill:#9ca3af}
+.spin{width:28px;height:28px;border:3px solid #fde2cf;border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#cv.pan{cursor:grabbing}
+#svg{width:100%;height:100%;display:block;user-select:none}
+.tb{position:absolute;left:14px;top:12px;display:flex;gap:8px;z-index:5;flex-wrap:wrap;align-items:center}
+.grp{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(16,24,40,.06);overflow:hidden;align-items:center}
+.grp button{border:0;background:none;padding:6px 10px;cursor:pointer;color:var(--ink2)}
+.grp button:hover{background:var(--hover);color:var(--ink)}.grp button+button{border-left:1px solid var(--line)}
+.grp button.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.grp .z{padding:0 8px;color:var(--ink3);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.grp .lbl{padding:0 10px;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;border-right:1px solid var(--line)}
+#trace{display:none}#trace.on{display:flex}
+.legend{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(16,24,40,.08);padding:9px 12px;z-index:5;font-size:11.5px;max-width:560px}
+.legend .r{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.legend .r+.r{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);cursor:default}
+.legend span.x{cursor:pointer}.legend span.off{opacity:.35}
+#mini{position:absolute;right:14px;bottom:14px;width:210px;height:140px;background:var(--panel);border:1px solid var(--line);border-radius:9px;z-index:5;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+#busy{position:absolute;inset:0;display:none;place-items:center;color:var(--ink3);z-index:4;font-size:13px;pointer-events:none}
+#busy.on{display:grid}
+.stat{position:absolute;right:14px;top:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--ink2);z-index:5;box-shadow:0 2px 8px rgba(16,24,40,.06)}
+.stat b{color:var(--ink)}
+/* svg */
+.t-card{fill:#fff;stroke:#e2e5ea}
+.tbl.sel .t-card{stroke:var(--accent);stroke-width:2.2}
+.tbl:hover .t-card{stroke:#c7cdd6}
+.t-pill{font:700 9px var(--font);letter-spacing:.08em;text-transform:uppercase;fill:#fff}
+.t-name{font:600 12.5px var(--mono);fill:#fff}
+.t-sub{font:10.5px var(--font);fill:rgba(255,255,255,.85)}
+.hdr{cursor:move}
+.row{cursor:pointer}.row .bg{fill:transparent}.row.z .bg{fill:#fafbfc}.row:hover .bg{fill:#f1f5f9}
+.row.lit .bg{fill:#fff4ec}.row.cur .bg{fill:#ffe4d1}
+.c-name{font:12px var(--mono);fill:#111827}.c-name.pk{font-weight:700}.c-name.imp{}
+.c-type{font:10.5px var(--mono);fill:#9ca3af}
+.more{font:italic 11px var(--font);fill:#9ca3af}
+.edge{fill:none}
+.e-hit{fill:none;stroke:transparent;stroke-width:9;cursor:pointer}
+.dim .tbl{opacity:.2}.dim .tbl.lit{opacity:1}.dim .ew{opacity:.06}.dim .ew.lit{opacity:1}
+.ew.hl .edge{stroke-width:2.4}
+.gbox{fill:rgba(255,255,255,.55);stroke-dasharray:6 4}
+.glbl{font:700 13px var(--font)}
+/* grid & checks */
+.pane{height:100%;background:var(--panel);display:flex;flex-direction:column}
+.pane .scroll{flex:1;overflow:auto;min-height:0}
+.gbar{flex:none;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.gbar input{height:32px;border:1px solid var(--line2);border-radius:7px;padding:0 10px;width:320px}
+table.g{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px}
+table.g th{position:sticky;top:0;background:#f9fafb;border-bottom:1px solid var(--line2);text-align:left;padding:7px 10px;cursor:pointer;white-space:nowrap;z-index:2;color:var(--ink2);font-weight:650}
+table.g td{border-bottom:1px solid var(--line);padding:6px 10px;vertical-align:top;max-width:420px}
+table.g tr:hover td{background:var(--hover)}table.g tbody tr{cursor:pointer}
+td.m{font-family:var(--mono);font-size:11.5px}
+.xf{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;border:1px solid;white-space:nowrap;line-height:18px}
+.xf:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lv{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:4px;text-transform:uppercase}
+.lv.error{background:#fee2e2;color:#991b1b}.lv.warn{background:#fef3c7;color:#92400e}.lv.info{background:#e0f2fe;color:#075985}
+/* drawer */
+#dr{position:fixed;top:54px;right:0;bottom:0;width:470px;max-width:94vw;background:var(--panel);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.1);transform:translateX(104%);transition:transform .18s;z-index:60;display:flex;flex-direction:column}
+#dr.on{transform:none}
+.dh{padding:16px 18px 12px;border-bottom:1px solid var(--line);position:relative;border-top:5px solid var(--dc,#F36B1D);background:linear-gradient(180deg,color-mix(in srgb,var(--dc,#F36B1D) 7%,#fff),#fff)}
+.dh .cr{font:11.5px var(--mono);color:var(--ink3)}.dh h3{margin:3px 0;font:650 17px var(--mono);word-break:break-all}
+.dh .x{position:absolute;right:10px;top:10px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink3)}
+.db{overflow:auto;padding:10px 18px 40px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:12.5px;margin:6px 0 10px}.kv dt{color:var(--ink3)}.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+h5{margin:14px 0 6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.lr{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:7px 0;font-size:12.5px;transition:border-color .12s,box-shadow .12s}
+.lr:hover{border-color:#cbd2db;box-shadow:0 2px 8px rgba(16,24,40,.06)}
+.lr .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lr a{font:11.5px var(--mono);color:var(--accent);cursor:pointer;word-break:break-all}
+.lr .rule{margin-top:5px;color:var(--ink2);white-space:pre-wrap}
+.role{font-size:10.5px;font-weight:700;color:var(--ink2);background:var(--hover);padding:1px 6px;border-radius:4px}
+#tip{position:fixed;pointer-events:none;background:rgba(17,24,39,.95);color:#fff;padding:8px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:12px;max-width:380px;z-index:100;display:none;line-height:1.4}
+#tip .m{opacity:.72}
+
+/* ================= premium theme ================= */
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e6e9ef;--line2:#d6dbe3;--hover:#f2f5f9;--accent:#F36B1D;--accent-soft:#fff3ea;
+--navy:#0b1324;--font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:linear-gradient(100deg,#0a1222 0%,#111c34 55%,#18264a 100%);border-bottom:1px solid #0a1222;box-shadow:0 6px 24px rgba(2,6,23,.22);color:#e2e8f0}
+.ttl b{color:#fff;letter-spacing:.1px;font-weight:650}.ttl span{color:#8794ae}
+.logo{background:linear-gradient(135deg,#ff9a52,#e2560c);box-shadow:0 4px 14px rgba(243,107,29,.45)}
+.logo.img{background:#fff;padding:4px 9px;border-radius:9px;height:36px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.logo.img img{height:28px}
+.tabs{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:3px}
+.tabs button{color:#a9b4c9;border-radius:8px;font-weight:600;transition:background .15s,color .15s}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tabs button.on{background:#fff;color:#0b1324;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tabs .n{color:#7f8aa3}.tabs button.on .n{color:#64748b}
+.find{color:#c3cbdb}
+.find input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:#e8edf5;border-radius:10px}
+.find input::placeholder{color:#8794ae}
+.find input:focus{border-color:#F36B1D;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(243,107,29,.25)}
+.find svg{opacity:.7}
+header .seg{border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04)}
+header .seg button{background:transparent;color:#a9b4c9}
+header .seg button+button{border-left:1px solid rgba(255,255,255,.12)}
+header .seg button:hover{color:#fff}
+header .seg button.on{background:rgba(243,107,29,.2);color:#fff;font-weight:650}
+header .btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;border-radius:10px}
+header .btn:hover{background:rgba(255,255,255,.12)}
+header .btn.pri{background:linear-gradient(135deg,#ff8a3d,#e2560c);border:0;color:#fff;box-shadow:0 4px 14px rgba(243,107,29,.4)}
+header .btn.pri:hover{filter:brightness(1.06)}
+.dd{border-radius:12px;box-shadow:0 18px 40px rgba(2,6,23,.18)}
+aside{background:#fff;border-right:1px solid var(--line)}
+.sec{padding:13px 16px}
+.sec h4{color:#64748b;font-weight:700}
+.chip{border-color:#e2e6ed;background:#fff;color:#334155;transition:all .12s}
+.chip:hover{border-color:#c4cbd6;background:#f8fafc}
+.chip.on{background:#fff3ea;border-color:#F36B1D;color:#0f172a;box-shadow:0 0 0 2px rgba(243,107,29,.12)}
+.tsel label{color:#334155}
+#cv{background-color:#f5f7fb;background-image:linear-gradient(#edf0f5 1px,transparent 1px),linear-gradient(90deg,#edf0f5 1px,transparent 1px);background-size:28px 28px}
+.grp{border-color:#e3e7ee;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.legend,.stat,#mini{border-color:#e3e7ee;box-shadow:0 6px 20px rgba(15,23,42,.07)}
+.t-card{stroke:#e1e5ec}
+.tbl:hover .t-card{stroke:#c3cad5}
+.c-name{fill:#1e293b}.c-type{fill:#94a3b8}
+.row.z .bg{fill:#f9fafc}.row:hover .bg{fill:#eef3fa}
+.lane-lbl{letter-spacing:.16em}
+#dr{box-shadow:-14px 0 40px rgba(15,23,42,.12)}
+table.g th{background:#f7f9fc;color:#475569}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logo" id="logo">LQ</div>
+  <div class="ttl"><b>__TITLE__</b><span id="stamp"></span></div>
+  <div class="tabs" id="tabs">
+    <button data-v="lineage" class="on">Lineage</button>
+    <button data-v="model" title="Tables, keys and relationships (ERD)">Model</button>
+    <button data-v="grid">Grid<span class="n" id="nG"></span></button>
+    <button data-v="checks">Checks<span class="n" id="nC"></span></button>
+  </div>
+  <div class="sp"></div>
+  <div class="find"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="find" list="findList" placeholder="Find table or table.column  ( / )"><datalist id="findList"></datalist></div>
+  <div class="seg" id="disp" title="Fields shown in each table"><button data-d="all" title="Every field">All</button><button data-d="keys" title="Keys and fields that have links">Keys</button><button data-d="names" title="Table names only, one line per table pair">Tables</button></div>
+  <button class="btn" id="bF">☰ Filters</button>
+  <div class="menu" id="mx"><button class="btn pri" id="bX">Export ▾</button><div class="dd">
+    <button data-x="svg">Diagram as SVG<small>Vector, for Word / PowerPoint</small></button>
+    <button data-x="png">Diagram as PNG<small>2× resolution</small></button>
+    <button data-x="dbml">DBML – model<small>Tables, keys, relationships → dbdiagram.io</small></button>
+    <button data-x="dbml2">DBML – model + lineage<small>Adds every lineage link as a named, coloured Ref</small></button>
+    <button data-x="csv">Lineage as CSV<small>Rows matching the filters</small></button>
+  </div></div>
+</header>
+<main id="main">
+  <aside id="side"></aside>
+  <section id="views">
+    <div class="view on" id="vD">
+      <div id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="vp"><g id="gG"></g><g id="gE"></g><g id="gT"></g></g></svg></div>
+      <div class="tb">
+        <div class="grp"><button id="zo" title="Zoom out (-)">−</button><span class="z" id="zv">100%</span><button id="zi" title="Zoom in (+)">+</button><button id="zf" title="Fit (0)">Fit</button><button id="lay" title="Re-run auto layout (L)">⟲ Auto-arrange</button></div>
+        <div class="grp" id="trace"><span class="lbl">Trace</span>
+          <button data-dir="up">Upstream</button><button data-dir="both">Both</button><button data-dir="down">Downstream</button>
+          <span class="lbl" style="border-left:1px solid var(--line)">Depth</span>
+          <button data-dp="1">1</button><button data-dp="2">2</button><button data-dp="99">All</button>
+          <button id="iso" title="Show only the traced columns and re-arrange">Isolate</button><button id="tclr">✕ Clear</button></div>
+      </div>
+      <div class="stat" id="stat"></div>
+      <div class="legend" id="legend"></div>
+      <canvas id="mini" width="420" height="280"></canvas>
+      <div id="busy"><div><div class="spin"></div>Arranging…</div></div>
+    </div>
+    <div class="view" id="vG"><div class="pane" id="grid"></div></div>
+    <div class="view" id="vC"><div class="pane" id="checks"></div></div>
+  </section>
+</main>
+</div>
+<div id="dr"><div class="dh"><button class="x" id="dx">✕</button><div class="cr" id="dcr"></div><h3 id="dt"></h3><div id="ds"></div></div><div class="db" id="db"></div></div>
+<div id="tip"></div>
+<script>/*__ELK__*/</script>
+<script>
+"use strict";
+const M = /*__MODEL__*/null;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const short = (s, n) => (s = String(s || "")).length > n ? s.slice(0, n - 1) + "…" : s;
+const measure = (() => { const c = document.createElement("canvas").getContext("2d"); return (t, f) => { c.font = f; return c.measureText(t).width; }; })();
+const FM = '12px "Cascadia Mono",Consolas,monospace', FMB = '600 12.5px "Cascadia Mono",Consolas,monospace', FT = '10.5px "Cascadia Mono",Consolas,monospace';
+
+/* ---------------- index ---------------- */
+const T = new Map(); M.tables.forEach(t => { t.colMap = new Map(t.columns.map(c => [c.id, c])); T.set(t.id, t); });
+M.lineage.forEach((r, i) => r.i = i);
+M.relationships.forEach((r, i) => r.i = i);
+const LAYER = new Map(M.lists.layers.map(l => [l.name.toLowerCase(), l]));
+const XF = new Map(M.lists.xforms.map(x => [x.name, x]));
+const ROLE = new Map(M.lists.roles.map(x => [x.name, x]));
+const SYS = new Map(M.lists.systems.map(x => [x.name.toLowerCase(), x]));
+const layerOrder = t => (LAYER.get((t.layer || "").toLowerCase())?.order ?? 50);
+const tColor = t => t.color || LAYER.get((t.layer || "").toLowerCase())?.color || "#64748B";
+const xColor = x => XF.get(x)?.color || "#9CA3AF";
+const ck = (t, c) => t + "|" + c;
+const FK = new Set(); M.relationships.forEach(r => FK.add(ck(r.ft, r.fc)));
+const groups = [...new Set(M.tables.map(t => t.group).filter(Boolean))];
+const GCOL = ["#F36B1D", "#0E8A8C", "#5B5FC7", "#C026D3", "#65A30D", "#0284C7", "#B45309", "#DB2777"];
+const gColor = g => GCOL[groups.indexOf(g) % GCOL.length];
+
+/* ---------------- state ---------------- */
+const S = {
+  view: "lineage", disp: "all", linkedOnly: false, hideIsolated: false, modelAll: false, flow: true,
+  f: { layer: new Set(), group: new Set(), system: new Set(), xf: new Set(), role: new Set() }, tables: new Set(),
+  trace: null, dir: "both", depth: 99, iso: false, sel: null,
+};
+
+/* ---------------- filters ---------------- */
+function tablePass(t) {
+  const f = S.f;
+  if (f.layer.size && !f.layer.has(t.layer || "(none)")) return false;
+  if (f.group.size && !f.group.has(t.group || "(none)")) return false;
+  if (f.system.size && !f.system.has(t.system || "(none)")) return false;
+  if (S.tables.size && !S.tables.has(t.id)) return false;
+  return true;
+}
+const linPass = r => (!S.f.xf.size || S.f.xf.has(r.xf || "(none)")) && (!S.f.role.size || S.f.role.has(r.role || "(none)"));
+
+/* trace: column-level BFS over lineage rows (respecting transform / role filters) */
+function traceSet() {
+  if (!S.trace) return null;
+  const rows = M.lineage.filter(r => r.st && linPass(r));
+  const cols = new Set([S.trace]), edges = new Set();
+  const walk = up => {
+    let front = [S.trace], d = 0;
+    while (front.length && d < S.depth) {
+      const nx = [];
+      for (const k of front) rows.forEach(r => {
+        const s = ck(r.st, r.sc), t = ck(r.tt, r.tc);
+        if (up ? t === k : s === k) { edges.add(r.i); const o = up ? s : t; if (!cols.has(o)) { cols.add(o); nx.push(o); } }
+      });
+      front = nx; d++;
+    }
+  };
+  if (S.dir !== "down") walk(true);
+  if (S.dir !== "up") walk(false);
+  return { cols, edges };
+}
+
+function aggregate(edges) {      // one line per table pair; colour = most frequent transformation
+  const by = new Map();
+  edges.forEach(e => { const k = e.s + ">" + e.t; if (!by.has(k)) by.set(k, { ...e, kind: e.kind === "rel" ? "rel" : "agg", sc: "#", tc: "#", rows: [] }); by.get(k).rows.push(e.r); });
+  return [...by.values()].map(e => {
+    if (e.kind === "rel") return e;
+    const n = {}; e.rows.forEach(r => n[r.xf] = (n[r.xf] || 0) + 1);
+    e.mix = Object.entries(n).sort((a, b) => b[1] - a[1]); e.r = { ...e.rows[0], xf: e.mix[0][0], role: "Primary" };
+    return e;
+  });
+}
+function computeGraph() {
+  const lineage = S.view === "lineage";
+  const tr = traceSet();
+  let tabs = M.tables.filter(tablePass);
+  let edges;
+  if (lineage) edges = M.lineage.filter(r => r.st && linPass(r)).map(r => ({ kind: "lin", r, s: r.st, sc: r.sc, t: r.tt, tc: r.tc, self: r.st === r.tt }));
+  else edges = M.relationships.map(r => ({ kind: "rel", r, s: r.tt, sc: r.tc, t: r.ft, tc: r.fc, self: r.ft === r.tt }));
+  if (tr && S.iso && lineage) {
+    const tt = new Set([...tr.cols].map(k => k.split("|")[0]));
+    tabs = M.tables.filter(t => tt.has(t.id));
+    edges = edges.filter(e => tr.edges.has(e.r.i));
+  }
+  const ids = new Set(tabs.map(t => t.id));
+  edges = edges.filter(e => ids.has(e.s) && ids.has(e.t));
+  if (!lineage && !S.modelAll && !S.tables.size) { const used = new Set(edges.flatMap(e => [e.s, e.t])); if (used.size) tabs = tabs.filter(t => used.has(t.id)); }
+  if (lineage && S.hideIsolated && !(tr && S.iso)) { const used = new Set(edges.flatMap(e => [e.s, e.t])); tabs = tabs.filter(t => used.has(t.id)); }
+  // names-only: one line per table pair and transformation type
+  if (S.disp === "names" && !(tr && S.iso)) edges = aggregate(edges);
+  // model view: also the lineage flow between tables (one line per table pair)
+  if (!lineage && S.flow) {
+    const lin = M.lineage.filter(r => r.st && r.st !== r.tt && ids.has(r.st) && ids.has(r.tt) && linPass(r)).map(r => ({ kind: "lin", r, s: r.st, sc: "#", t: r.tt, tc: "#" }));
+    edges = edges.concat(aggregate(lin).map(e => ({ ...e, kind: "flow" })));
+    if (!S.modelAll && !S.tables.size) { const used = new Set(edges.flatMap(e => [e.s, e.t])); tabs = M.tables.filter(t => ids.has(t.id) && used.has(t.id)); }
+  }
+  // columns to show
+  const linked = new Set(edges.filter(e => e.sc !== "#").flatMap(e => [ck(e.s, e.sc), ck(e.t, e.tc)]));
+  const shown = new Map();
+  tabs.forEach(t => {
+    let cols = t.columns;
+    if (tr && S.iso && lineage) cols = cols.filter(c => tr.cols.has(ck(t.id, c.id)));
+    else if (S.disp === "names") cols = [];
+    else if (S.disp === "keys") cols = cols.filter(c => c.pk || c.bk || FK.has(ck(t.id, c.id)) || linked.has(ck(t.id, c.id)));
+    else if (lineage && S.linkedOnly) cols = cols.filter(c => linked.has(ck(t.id, c.id)) || c.pk);
+    if (S.trace && !S.iso && S.disp !== "all") { const extra = t.columns.filter(c => tr.cols.has(ck(t.id, c.id)) && !cols.includes(c)); cols = cols.concat(extra); }
+    shown.set(t.id, cols);
+  });
+  return { tabs, edges, shown, tr };
+}
+
+/* ---------------- layout (ELK) ---------------- */
+const ROW = 24, HDR = 42, PADB = 6;
+const elk = new ELK();
+let G = null;          // current drawing: {tabs, edges, shown, pos:Map, size:Map, rowY:Map, routes:Map}
+let layoutSeq = 0;
+
+function namesFooter(t) {
+  const nin = new Set(M.lineage.filter(r => r.tt === t.id && r.st && r.st !== t.id).map(r => r.st)).size, nout = new Set(M.lineage.filter(r => r.st === t.id && r.tt !== t.id).map(r => r.tt)).size;
+  const keys = t.columns.filter(c => c.pk || c.bk).map(c => c.name);
+  return `${t.columns.length} field${t.columns.length === 1 ? "" : "s"}` + (keys.length ? ` · key ${short(keys.join(", "), 26)}` : "") + `  ·  ${nin} in · ${nout} out`;
+}
+function tableSize(t, cols) {
+  let w = Math.max(measure(t.name.slice(t.name.lastIndexOf(".") + 1), FMB) + 34 + (t.layer ? measure(t.layer.toUpperCase(), '700 9px Segoe UI') + 30 : 0), measure((t.layer || "") + " · " + (t.database || t.system || ""), '10.5px Segoe UI') + 30, 200);
+  cols.forEach(c => { w = Math.max(w, measure(c.name, FM) + measure(short(c.type, 16), FT) + 76); });
+  w = Math.min(Math.ceil(w), 400);
+  const hidden = t.columns.length - cols.length;
+  if (S.disp === "names" && !cols.length) return { w: Math.min(420, Math.max(w, 220, measure(namesFooter(t), '11px Segoe UI') + 28)), h: HDR + 30, hidden, names: true };
+  return { w, h: HDR + cols.length * ROW + (hidden ? ROW : 0) + PADB, hidden };
+}
+
+async function layout() {
+  const seq = ++layoutSeq;
+  $("#busy").classList.add("on"); vp.classList.add("fading");
+  const g = computeGraph();
+  const lineage = S.view === "lineage";
+  const size = new Map(), rowY = new Map();
+  g.tabs.forEach(t => {
+    const cols = g.shown.get(t.id), sz = tableSize(t, cols); size.set(t.id, sz);
+    cols.forEach((c, i) => rowY.set(ck(t.id, c.id), HDR + i * ROW + ROW / 2));
+  });
+  const port = (tid, cid, side) => {
+    const y = rowY.get(ck(tid, cid));
+    return y == null ? `${tid}::#::${side}` : `${tid}::${cid}::${side}`;
+  };
+  // partition = layer order; a table without a known layer goes one step right of its sources
+  const PART = new Map(), known = t => LAYER.has((t.layer || "").toLowerCase());
+  const preds = new Map(); g.edges.forEach(e => { if (e.s !== e.t) { if (!preds.has(e.t)) preds.set(e.t, new Set()); preds.get(e.t).add(e.s); } });
+  const part = (id, seen = new Set()) => {
+    if (PART.has(id)) return PART.get(id); const t = T.get(id);
+    if (known(t)) { PART.set(id, layerOrder(t) * 10); return PART.get(id); }
+    if (seen.has(id)) return 0; seen.add(id);
+    let p = 0; (preds.get(id) || []).forEach(s => p = Math.max(p, part(s, seen) + 5)); PART.set(id, p); return p;
+  };
+  g.tabs.forEach(t => part(t.id));
+  const node = t => {
+    const sz = size.get(t.id), ports = [{ id: `${t.id}::#::w`, x: 0, y: HDR / 2 }, { id: `${t.id}::#::e`, x: sz.w, y: HDR / 2 }];
+    g.shown.get(t.id).forEach(c => { const y = rowY.get(ck(t.id, c.id)); ports.push({ id: `${t.id}::${c.id}::w`, x: 0, y }, { id: `${t.id}::${c.id}::e`, x: sz.w, y }); });
+    ports.forEach(p => { p.width = 0; p.height = 0; });
+    const lo = { "elk.portConstraints": "FIXED_POS" };
+    if (lineage) lo["elk.partitioning.partition"] = String(PART.get(t.id) ?? 0);
+    return { id: t.id, width: sz.w, height: sz.h, ports, layoutOptions: lo };
+  };
+  const useGroups = !lineage && groups.length > 0;
+  let children;
+  if (useGroups) {
+    const byG = new Map(); g.tabs.forEach(t => { const k = t.group || "(no group)"; if (!byG.has(k)) byG.set(k, []); byG.get(k).push(node(t)); });
+    children = [...byG].map(([k, ns]) => ({ id: "G::" + k, children: ns, layoutOptions: { "elk.padding": "[top=44,left=22,bottom=22,right=22]" } }));
+  } else children = g.tabs.map(node);
+  const edges = g.edges.map((e, i) => ({ id: "e" + i, sources: [port(e.s, e.sc, "e")], targets: [port(e.t, e.tc, e.self ? "e" : "w")] }));
+  const graph = {
+    id: "root", children, edges,
+    layoutOptions: {
+      "elk.algorithm": "layered", "elk.direction": "RIGHT", "elk.edgeRouting": "ORTHOGONAL",
+      "elk.layered.spacing.nodeNodeBetweenLayers": lineage ? "140" : "90", "elk.spacing.nodeNode": "30",
+      "elk.spacing.edgeEdge": "7", "elk.spacing.edgeNode": "16", "elk.layered.spacing.edgeNodeBetweenLayers": "18", "elk.layered.spacing.edgeEdgeBetweenLayers": "7",
+      "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX", "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+      "elk.layered.crossingMinimization.semiInteractive": "false", "elk.separateConnectedComponents": "true", "elk.spacing.componentComponent": "60",
+      ...(lineage ? { "elk.partitioning.activate": "true" } : {}),
+      ...(useGroups ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}),
+    },
+  };
+  let res;
+  try { res = await elk.layout(graph); } catch (err) { console.error(err); $("#busy").textContent = "Layout failed: " + err; return; }
+  if (seq !== layoutSeq) return;
+  // absolute positions
+  const abs = new Map(), pos = new Map(), gbox = [];
+  const walk = (n, ox, oy) => { const x = ox + (n.x || 0), y = oy + (n.y || 0); abs.set(n.id, { x, y }); (n.children || []).forEach(c => walk(c, x, y)); if (n.id.startsWith("G::")) gbox.push({ name: n.id.slice(3), x, y, w: n.width, h: n.height }); else if (n.id !== "root") pos.set(n.id, { x, y }); };
+  walk(res, 0, 0);
+  const routes = new Map();
+  (res.edges || []).forEach(e => {
+    const o = abs.get(e.container || "root") || { x: 0, y: 0 };
+    const sec = (e.sections || [])[0]; if (!sec) return;
+    const pts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint].map(p => ({ x: p.x + o.x, y: p.y + o.y }));
+    routes.set(+e.id.slice(1), pts);
+  });
+  G = { ...g, size, rowY, pos, routes, gbox, lineage };
+  draw();
+  fit();
+  $("#busy").classList.remove("on"); vp.classList.remove("fading");
+}
+
+/* ---------------- drawing ---------------- */
+const gT = $("#gT"), gE = $("#gE"), gGg = $("#gG"), vp = $("#vp"), svg = $("#svg");
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return "#" + c.map(v => v.toString(16).padStart(2, "0")).join(""); }
+function grad(color) {
+  const id = "g" + color.slice(1); if (document.getElementById(id)) return `url(#${id})`;
+  const lg = el("linearGradient", { id, x1: 0, y1: 0, x2: 1, y2: 1 }, $("#defs"));
+  el("stop", { offset: "0%", "stop-color": shade(color, 1.12) }, lg); el("stop", { offset: "100%", "stop-color": shade(color, .88) }, lg);
+  return `url(#${id})`;
+}
+function markers() {
+  const d = $("#defs"); d.innerHTML = "";
+  const f = el("filter", { id: "shadow", x: "-10%", y: "-10%", width: "120%", height: "130%" }, d);
+  el("feDropShadow", { dx: 0, dy: 2, stdDeviation: 3, "flood-color": "#101828", "flood-opacity": .09 }, f);
+  const cols = new Set(M.lists.xforms.map(x => x.color)); cols.add("#64748B"); cols.add("#9CA3AF");
+  cols.add("#A0A9B8"); cols.add("#475569");
+  cols.add("#A0A9B8"); cols.add("#475569");
+  // fixed-size arrowheads (userSpaceOnUse): the same small head on thin and thick lines
+  cols.forEach(c => { const m = el("marker", { id: "a" + c.slice(1), viewBox: "0 0 10 10", refX: 8.6, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, d); el("path", { d: "M1 1.6 L9 5 L1 8.4 L2.8 5 z", fill: c }, m); });
+}
+function lanes() {
+  if (!G.lineage) return [];
+  const by = new Map();
+  G.tabs.forEach(t => { const k = t.layer || "(no layer)"; const p = G.pos.get(t.id), s = G.size.get(t.id); const b = by.get(k) || { x0: 1e9, x1: -1e9, n: 0, o: layerOrder(t) }; b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x + s.w); b.n++; by.set(k, b); });
+  let y0 = 1e9, y1 = -1e9; G.pos.forEach((p, id) => { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + G.size.get(id).h); });
+  return [...by].sort((a, b) => a[1].x0 - b[1].x0).map(([k, b]) => ({ name: k, x: b.x0 - 34, w: b.x1 - b.x0 + 68, y: y0 - 70, h: y1 - y0 + 100, n: b.n, color: LAYER.get(k.toLowerCase())?.color || "#9CA3AF" }));
+}
+function draw() {
+  gT.textContent = ""; gE.textContent = ""; gGg.textContent = "";
+  G.lanes = lanes();
+  G.lanes.forEach(l => {
+    el("rect", { class: "lane", x: l.x, y: l.y, width: l.w, height: l.h, rx: 18, fill: l.color, "fill-opacity": .055 }, gGg);
+    el("rect", { x: l.x, y: l.y, width: l.w, height: 4, rx: 2, fill: l.color, "fill-opacity": .55 }, gGg);
+    el("text", { class: "lane-lbl", x: l.x + 18, y: l.y + 30, fill: shade(l.color, .85) }, gGg).textContent = l.name;
+    el("text", { class: "lane-sub", x: l.x + 18 + measure(l.name.toUpperCase(), '800 12px Segoe UI') + l.name.length * 1.5 + 12, y: l.y + 30 }, gGg).textContent = `${l.n} table${l.n > 1 ? "s" : ""}`;
+  });
+  G.gbox.forEach(b => {
+    const c = b.name === "(no group)" ? "#9CA3AF" : gColor(b.name);
+    el("rect", { class: "gbox", x: b.x, y: b.y, width: b.w, height: b.h, rx: 14, stroke: c, "stroke-width": 1.5 }, gGg);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: 34, rx: 14, fill: c, "fill-opacity": .1 }, gGg);
+    el("text", { class: "glbl", x: b.x + 16, y: b.y + 23, fill: c }, gGg).textContent = b.name;
+  });
+  G.tabs.forEach(t => drawTable(t));
+  G.edges.forEach((e, i) => drawEdge(e, i));
+  applyHL(); stats(); legend(); mini();
+}
+function drawTable(t) {
+  const p = G.pos.get(t.id), sz = G.size.get(t.id), cols = G.shown.get(t.id), col = tColor(t);
+  const g = el("g", { class: "tbl" + (S.sel === t.id ? " sel" : ""), "data-t": t.id, transform: `translate(${p.x},${p.y})` }, gT);
+  el("rect", { class: "t-card", width: sz.w, height: sz.h, rx: 10, filter: "url(#shadow)" }, g);
+  const h = el("g", { class: "hdr" }, g);
+  el("path", { d: `M0 10a10 10 0 0 1 10-10h${sz.w - 20}a10 10 0 0 1 10 10v${HDR - 10}h${-sz.w}z`, fill: grad(col) }, h);
+  const dot = t.name.lastIndexOf("."), tn = dot > 0 ? t.name.slice(dot + 1) : t.name, db = dot > 0 ? t.name.slice(0, dot) : (t.system || "");
+  el("text", { class: "t-name", x: 12, y: 18 }, h).textContent = short(tn, 40);
+  el("text", { class: "t-sub", x: 12, y: 33 }, h).textContent = short(db, 48);
+  if (t.layer) {   // layer pill, top-right
+    const lw = measure(t.layer.toUpperCase(), '700 9px Segoe UI') + 14 + t.layer.length * .7;
+    el("rect", { x: sz.w - lw - 8, y: 8, width: lw, height: 15, rx: 7.5, fill: "rgba(255,255,255,.22)" }, h);
+    el("text", { class: "t-pill", x: sz.w - lw / 2 - 8, y: 18.5, "text-anchor": "middle" }, h).textContent = t.layer;
+  }
+  cols.forEach((c, i) => {
+    const y = HDR + i * ROW, r = el("g", { class: "row" + (i % 2 ? " z" : ""), "data-k": ck(t.id, c.id), transform: `translate(0,${y})` }, g);
+    el("rect", { class: "bg", x: 1, y: 0, width: sz.w - 2, height: ROW }, r);
+    if (i) el("line", { x1: 0, x2: sz.w, y1: 0, y2: 0, stroke: "#f1f2f4" }, r);
+    let x = 10;
+    const fk = FK.has(ck(t.id, c.id));
+    if (c.pk) x = badge(r, x, "PK", "#fef3c7", "#92400e"); else if (fk) x = badge(r, x, "FK", "#ffedd5", "#c2410c"); else if (c.bk) x = badge(r, x, "BK", "#ecfccb", "#3f6212");
+    const tx = el("text", { class: "c-name" + (c.pk ? " pk" : "") + (c.implicit ? " imp" : ""), x, y: 16 }, r); tx.textContent = c.name + (c.nn && !c.pk ? " *" : "");
+    let rx = sz.w - 10;
+    const ty = el("text", { class: "c-type", x: rx, y: 16, "text-anchor": "end" }, r); ty.textContent = short(c.type, 16);
+    rx -= measure(short(c.type, 16), FT) + 6;
+    if (c.pii) rx = badgeR(r, rx, "PII", "#fee2e2", "#b91c1c");
+    if (/scd2/i.test(c.hist)) badgeR(r, rx, "H", "#e0e7ff", "#3730a3");
+  });
+  if (sz.names) el("text", { class: "more", x: 12, y: HDR + 19, style: "font-style:normal;fill:#6b7280" }, g).textContent = namesFooter(t); else if (sz.hidden) el("text", { class: "more", x: 12, y: HDR + cols.length * ROW + 16 }, g).textContent = `+ ${sz.hidden} more field${sz.hidden > 1 ? "s" : ""}`;
+}
+function badge(r, x, t, bg, fg) { const w = t.length * 6 + 6; el("rect", { x, y: 6, width: w, height: 12, rx: 3, fill: bg }, r); const e = el("text", { x: x + w / 2, y: 15.2, "text-anchor": "middle", fill: fg, "font-size": 9, "font-weight": 700, "font-family": "Segoe UI,Arial" }, r); e.textContent = t; return x + w + 6; }
+function badgeR(r, rx, t, bg, fg) { const w = t.length * 6 + 6; badge(r, rx - w, t, bg, fg); return rx - w - 5; }
+
+function roundPath(pts, r = 7) {
+  pts = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > .5);
+  if (pts.length < 2) return "";
+  let d = `M${pts[0].x},${pts[0].y}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const d1 = Math.hypot(b.x - a.x, b.y - a.y), d2 = Math.hypot(c.x - b.x, c.y - b.y), rr = Math.min(r, d1 / 2, d2 / 2);
+    const p1 = { x: b.x - (b.x - a.x) / d1 * rr, y: b.y - (b.y - a.y) / d1 * rr }, p2 = { x: b.x + (c.x - b.x) / d2 * rr, y: b.y + (c.y - b.y) / d2 * rr };
+    d += ` L${p1.x},${p1.y} Q${b.x},${b.y} ${p2.x},${p2.y}`;
+  }
+  const z = pts[pts.length - 1]; return d + ` L${z.x},${z.y}`;
+}
+function anchor(tid, cid, side) {
+  const p = G.pos.get(tid), sz = G.size.get(tid); const y = G.rowY.get(ck(tid, cid)) ?? HDR / 2;
+  return { x: p.x + (side === "e" ? sz.w : 0), y: p.y + y };
+}
+function simpleRoute(e) {     // used after a table is dragged
+  const a = anchor(e.s, e.sc, "e"), b = anchor(e.t, e.tc, e.self ? "e" : "w");
+  if (e.self) { const x = Math.max(a.x, b.x) + 22; return [a, { x, y: a.y }, { x, y: b.y }, b]; }
+  if (b.x - a.x > 40) { const mx = (a.x + b.x) / 2; return [a, { x: mx, y: a.y }, { x: mx, y: b.y }, b]; }
+  const my = (a.y + b.y) / 2 + (Math.abs(a.y - b.y) < 20 ? 40 : 0);
+  return [a, { x: a.x + 20, y: a.y }, { x: a.x + 20, y: my }, { x: b.x - 20, y: my }, { x: b.x - 20, y: b.y }, b];
+}
+function edgeStyle(e) {
+  if (e.kind === "rel") return { c: "#475569", w: 1.6, dash: e.r.derived ? "6 4" : "" };
+  if (e.kind === "flow") return { c: "#A0A9B8", w: 1.2 + Math.min(1.6, Math.log2(e.rows.length) * .7), dash: "", op: .9, arrow: true };
+  if (e.kind === "agg") return { c: xColor(e.r.xf), w: 1.4 + Math.min(1.8, Math.log2(e.rows.length) * .7), dash: "", op: 1 };
+  const r = e.r, x = XF.get(r.xf) || {}, c = x.color || "#9CA3AF";
+  const role = ROLE.get(r.role)?.line || "solid";
+  let w = 1.5, dash = "";
+  if (role === "dashed") dash = "7 5";
+  if (role === "thin") w = 1;
+  if (role === "dotted") { dash = "1.5 4"; w = 1.4; }
+  if (x.line === "dashed") dash = "6 4";
+  return { c, w, dash, op: role === "thin" || role === "dotted" ? .75 : 1 };
+}
+function drawEdge(e, i) {
+  const pts = G.routes.get(i) || simpleRoute(e);
+  const st = edgeStyle(e);
+  const g = el("g", { class: "ew", "data-e": i }, gE);
+  const d = roundPath(pts);
+  el("path", { class: "e-hit", d }, g);
+  const p = el("path", { class: "edge", d, stroke: st.c, "stroke-width": st.w, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: st.op ?? 1 }, g);
+  if (st.dash) p.setAttribute("stroke-dasharray", st.dash); else if (e.kind === "lin") p.classList.add("flow");
+  if (e.kind === "rel") crow(g, pts, e.r.card); else p.setAttribute("marker-end", `url(#a${st.c.slice(1)})`);
+  if (e.kind === "agg" || e.kind === "flow") {   // count badge in the middle of the longest segment
+    // badge ~42px after the start: lines that merge into one table keep their badges apart
+    let left = 42, mid = null, total = 0;
+    for (let j = 1; j < pts.length; j++) total += Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y);
+    left = Math.min(left, total / 2);
+    for (let j = 1; j < pts.length && !mid; j++) { const L = Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y); if (L >= left) { const f = left / L; mid = { x: pts[j - 1].x + (pts[j].x - pts[j - 1].x) * f, y: pts[j - 1].y + (pts[j].y - pts[j - 1].y) * f }; } else left -= L; }
+    if (mid && total > 50) { const tx = String(e.rows.length), w = 10 + tx.length * 7; el("rect", { x: mid.x - w / 2, y: mid.y - 9, width: w, height: 18, rx: 9, fill: "#fff", stroke: st.c, "stroke-width": 1.2 }, g); el("text", { x: mid.x, y: mid.y + 4, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: shade(st.c, .8), "font-family": "Segoe UI,Arial" }, g).textContent = tx; }
+  }
+}
+function crow(g, pts, card) {
+  // edge drawn from the "to" (referenced) side to the "from" side
+  const [toMany, fromMany] = [String(card).split("-")[1] === "n", String(card).split("-")[0] === "n"];
+  const end = (P, Q, many) => {   // P = endpoint at the table, Q = previous point
+    const L = Math.hypot(P.x - Q.x, P.y - Q.y) || 1, dx = (P.x - Q.x) / L, dy = (P.y - Q.y) / L, px = -dy, py = dx;
+    const s = { stroke: "#64748B", "stroke-width": 1.5, fill: "none" };
+    if (many) { const b = { x: P.x - dx * 12, y: P.y - dy * 12 }; el("path", { d: `M${b.x},${b.y} L${P.x + px * 7},${P.y + py * 7} M${b.x},${b.y} L${P.x},${P.y} M${b.x},${b.y} L${P.x - px * 7},${P.y - py * 7}`, ...s }, g); }
+    else { const b = { x: P.x - dx * 9, y: P.y - dy * 9 }; el("path", { d: `M${b.x + px * 6},${b.y + py * 6} L${b.x - px * 6},${b.y - py * 6}`, ...s }, g); }
+  };
+  end(pts[pts.length - 1], pts[pts.length - 2], fromMany);
+  end(pts[0], pts[1], toMany);
+}
+
+/* ---------------- highlight / trace ---------------- */
+let HOVER = null;
+function applyHL() {
+  const tr = G.tr; const dimOn = !!(tr && !S.iso) || !!HOVER || !!S.sel;
+  vp.classList.toggle("dim", dimOn);
+  $$(".lit,.cur,.hl").forEach(n => n.classList.remove("lit", "cur", "hl"));
+  $$(".tbl.sel").forEach(n => n.classList.remove("sel"));
+  if (S.sel) gT.querySelector(`[data-t="${CSS.escape(S.sel)}"]`)?.classList.add("sel");
+  const litC = new Set(), litE = new Set();
+  if (HOVER) {
+    litC.add(HOVER);
+    G.edges.forEach((e, i) => { const a = ck(e.s, e.sc), b = ck(e.t, e.tc); if (a === HOVER || b === HOVER) { litE.add(i); litC.add(a); litC.add(b); } });
+  } else if (tr) {
+    tr.cols.forEach(k => litC.add(k));
+    G.edges.forEach((e, i) => { if (e.kind === "lin" && tr.edges.has(e.r.i)) litE.add(i); });
+  } else if (S.sel) {
+    G.edges.forEach((e, i) => { if (e.s === S.sel || e.t === S.sel) { litE.add(i); litC.add(ck(e.s, e.sc)); litC.add(ck(e.t, e.tc)); } });
+    G.tabs.forEach(t => { if (t.id === S.sel) t.columns.forEach(c => litC.add(ck(t.id, c.id))); });
+  }
+  const litT = new Set([...litC].map(k => k.split("|")[0]));
+  $$("#gT .tbl").forEach(n => { if (litT.has(n.dataset.t)) n.classList.add("lit"); });
+  $$("#gT .row").forEach(n => { if (litC.has(n.dataset.k)) n.classList.add("lit"); if (n.dataset.k === S.trace || n.dataset.k === HOVER) n.classList.add("cur"); });
+  litE.forEach(i => { const n = gE.querySelector(`[data-e="${i}"]`); if (n) { n.classList.add("lit"); if (HOVER) n.classList.add("hl"); } });
+  $("#trace").classList.toggle("on", !!S.trace && S.view === "lineage");
+  $$("#trace [data-dir]").forEach(b => b.classList.toggle("on", b.dataset.dir === S.dir));
+  $$("#trace [data-dp]").forEach(b => b.classList.toggle("on", +b.dataset.dp === S.depth));
+  $("#iso").classList.toggle("on", S.iso);
+}
+
+/* ---------------- pan / zoom / drag ---------------- */
+let Z = { k: 1, x: 0, y: 0 };
+const applyZ = () => { vp.setAttribute("transform", `translate(${Z.x},${Z.y}) scale(${Z.k})`); $("#zv").textContent = Math.round(Z.k * 100) + "%"; mini(); };
+function bounds() {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  G.pos.forEach((p, id) => { const s = G.size.get(id); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + s.w); y1 = Math.max(y1, p.y + s.h); });
+  (G.lanes || []).forEach(b => { x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+  G.gbox.forEach(b => { x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+  return x0 < 1e9 ? { x0, y0, x1, y1 } : { x0: 0, y0: 0, x1: 100, y1: 100 };
+}
+function fit() {
+  if (!G) return; const r = svg.getBoundingClientRect(), b = bounds();
+  const W = r.width - ($("#dr").classList.contains("on") ? Math.min(470, innerWidth * .94) : 0);
+  const k = Math.max(.08, Math.min(1.25, (W - 60) / (b.x1 - b.x0), (r.height - 150) / (b.y1 - b.y0)));
+  Z = { k, x: (W - (b.x1 - b.x0) * k) / 2 - b.x0 * k, y: 56 + (r.height - 150 - (b.y1 - b.y0) * k) / 2 - b.y0 * k }; applyZ();
+}
+function zoom(f, cx, cy) { const r = svg.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2; const k = Math.max(.05, Math.min(3, Z.k * f)), s = k / Z.k; Z = { k, x: cx - (cx - Z.x) * s, y: cy - (cy - Z.y) * s }; applyZ(); }
+function center(tid) { const p = G.pos.get(tid), s = G.size.get(tid); if (!p) return; const r = svg.getBoundingClientRect(); const k = Math.max(Z.k, .9); Z = { k, x: r.width / 2 - (p.x + s.w / 2) * k - ($("#dr").classList.contains("on") ? 235 : 0), y: r.height / 2 - (p.y + Math.min(s.h, 400) / 2) * k }; applyZ(); }
+svg.addEventListener("wheel", ev => { ev.preventDefault(); const r = svg.getBoundingClientRect(); zoom(Math.exp(-ev.deltaY * .0016), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+let drag = null;
+svg.addEventListener("pointerdown", ev => {
+  const h = ev.target.closest(".hdr"), t = ev.target.closest(".tbl");
+  if (h && t) { const p = G.pos.get(t.dataset.t); drag = { k: "t", id: t.dataset.t, sx: ev.clientX, sy: ev.clientY, ox: p.x, oy: p.y, m: false }; }
+  else if (!t && !ev.target.closest(".ew")) { drag = { k: "p", sx: ev.clientX, sy: ev.clientY, ox: Z.x, oy: Z.y, m: false }; $("#cv").classList.add("pan"); }
+  if (drag) svg.setPointerCapture(ev.pointerId);
+});
+svg.addEventListener("pointermove", ev => {
+  if (!drag) return hover(ev);
+  const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy; if (Math.abs(dx) + Math.abs(dy) > 3) drag.m = true;
+  if (drag.k === "p") { Z.x = drag.ox + dx; Z.y = drag.oy + dy; applyZ(); return; }
+  const p = G.pos.get(drag.id); p.x = drag.ox + dx / Z.k; p.y = drag.oy + dy / Z.k;
+  gT.querySelector(`[data-t="${CSS.escape(drag.id)}"]`).setAttribute("transform", `translate(${p.x},${p.y})`);
+  G.edges.forEach((e, i) => { if (e.s === drag.id || e.t === drag.id) G.routes.delete(i); });
+  gE.textContent = ""; G.edges.forEach((e, i) => drawEdge(e, i)); G.gbox = []; gGg.textContent = ""; applyHL();
+});
+svg.addEventListener("pointerup", ev => {
+  $("#cv").classList.remove("pan"); const d = drag; drag = null;
+  if (d && d.m) { mini(); return; }
+  const row = ev.target.closest(".row"), t = ev.target.closest(".tbl"), e = ev.target.closest(".ew");
+  if (row) {
+    const k = row.dataset.k, [tid, cid] = k.split("|");
+    if (S.view === "lineage") { if (S.trace === k) { S.trace = null; S.iso = false; closeDr(); } else { S.trace = k; S.sel = null; openCol(tid, cid); } if (S.iso) layout(); else { G.tr = traceSet(); applyHL(); } }
+    else { S.sel = tid; openCol(tid, cid); applyHL(); }
+    return;
+  }
+  if (t) { S.sel = S.sel === t.dataset.t ? null : t.dataset.t; S.trace = null; G.tr = null; if (S.sel) openTable(S.sel); else closeDr(); applyHL(); return; }
+  if (e) { const ed = G.edges[+e.dataset.e]; if (ed.kind === "lin") openCol(ed.t, ed.tc); else if (ed.kind !== "rel") openTable(ed.t); return; }
+  if (S.trace && S.iso) return;
+  S.sel = null; S.trace = null; if (G) G.tr = null; closeDr(); applyHL();
+});
+svg.addEventListener("pointerleave", () => { $("#tip").style.display = "none"; if (HOVER) { HOVER = null; applyHL(); } });
+function hover(ev) {
+  const row = ev.target.closest(".row"), e = ev.target.closest(".ew"), tip = $("#tip");
+  const k = row ? row.dataset.k : null;
+  if (k !== HOVER && !S.trace) { HOVER = k; applyHL(); }
+  let h = "";
+  const hd = ev.target.closest(".hdr");
+  if (hd && !row) { const t = T.get(ev.target.closest(".tbl").dataset.t); h = `<b>${esc(t.name)}</b><div class="m">${esc([t.layer, t.system, t.group].filter(Boolean).join(" · "))}</div>${t.description ? `<div class="m">${esc(t.description)}</div>` : ""}`; }
+  if (row) { const [tid, cid] = row.dataset.k.split("|"), c = T.get(tid).colMap.get(cid); h = `<b>${esc(T.get(tid).name)}.${esc(c.name)}</b>${c.bn ? `<br>${esc(c.bn)}` : ""}${c.desc ? `<div class="m">${esc(short(c.desc, 220))}</div>` : ""}`; }
+  else if (e && (G.edges[+e.dataset.e].kind === "agg" || G.edges[+e.dataset.e].kind === "flow")) { const ed = G.edges[+e.dataset.e]; h = `<b>${esc(T.get(ed.s).name)}</b> → <b>${esc(T.get(ed.t).name)}</b><div class="m">${ed.rows.length} column link${ed.rows.length > 1 ? "s" : ""}: ${ed.mix.map(([x, n]) => `${esc(x)} ${n}`).join(", ")}</div>`; }
+  else if (e) { const ed = G.edges[+e.dataset.e]; if (ed.kind === "lin") { const r = ed.r; h = `<b>${esc(T.get(r.st)?.name)}.${esc(r.sc)}</b> → <b>${esc(T.get(r.tt)?.name)}.${esc(r.tc)}</b><div class="m">${esc(r.xf)}${r.role ? " · " + esc(r.role) : ""}${r.prio ? " · priority " + esc(r.prio) : ""}</div>${r.rule ? `<div class="m">${esc(short(r.rule, 240))}</div>` : ""}`; } else { const r = ed.r; h = `<b>${esc(r.ft)}.${esc(r.fc)}</b> → <b>${esc(r.tt)}.${esc(r.tc)}</b><div class="m">${esc(r.card)} ${esc(r.name)}</div>`; } }
+  if (!h) { tip.style.display = "none"; return; }
+  tip.innerHTML = h; tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(ev.clientY + 16, innerHeight - tip.offsetHeight - 8) + "px";
+}
+
+/* ---------------- minimap / legend / stats ---------------- */
+function mini() {
+  const cv = $("#mini"), c = cv.getContext("2d"), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); if (!G || !G.pos.size) return;
+  const b = bounds(), k = Math.min((W - 20) / (b.x1 - b.x0), (H - 20) / (b.y1 - b.y0)), ox = (W - (b.x1 - b.x0) * k) / 2 - b.x0 * k, oy = (H - (b.y1 - b.y0) * k) / 2 - b.y0 * k;
+  G.pos.forEach((p, id) => { const s = G.size.get(id); c.fillStyle = tColor(T.get(id)); c.globalAlpha = .8; c.fillRect(ox + p.x * k, oy + p.y * k, Math.max(2, s.w * k), Math.max(2, s.h * k)); });
+  c.globalAlpha = 1; const r = svg.getBoundingClientRect();
+  c.strokeStyle = "#F36B1D"; c.lineWidth = 3; c.strokeRect(ox + (-Z.x / Z.k) * k, oy + (-Z.y / Z.k) * k, r.width / Z.k * k, r.height / Z.k * k);
+  cv.onclick = ev => { const rr = cv.getBoundingClientRect(), mx = (ev.clientX - rr.left) * W / rr.width, my = (ev.clientY - rr.top) * H / rr.height; Z.x = r.width / 2 - (mx - ox) / k * Z.k; Z.y = r.height / 2 - (my - oy) / k * Z.k; applyZ(); };
+}
+function legend() {
+  let h;
+  const line = (c, dash, w = 2.2) => `<svg width="28" height="8"><path d="M1 4H27" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""}/></svg>`;
+  if (S.view === "lineage") {
+    const used = new Set(M.lineage.filter(r => r.st).map(r => r.xf));
+    h = `<div class="r">${M.lists.xforms.filter(x => used.has(x.name) || M.lineage.some(r => r.xf === x.name)).map(x => `<span class="x ${S.f.xf.size && !S.f.xf.has(x.name) ? "off" : ""}" data-xf="${esc(x.name)}" title="${esc(x.meaning || "")}">${line(x.color, x.line === "dashed" ? "6 4" : "")}${esc(x.name)}</span>`).join("")}</div>
+      <div class="r">${M.lists.roles.map(r => `<span title="${esc(r.meaning || "")}">${line("#4B5563", r.line === "dashed" ? "7 5" : r.line === "dotted" ? "1.5 4" : "", r.line === "thin" ? 1.1 : 2)}${esc(r.name)}</span>`).join("")}<span style="color:var(--ink3)">click a column to trace it</span></div>`;
+  } else {
+    h = `<div class="r"><span><svg width="34" height="14"><path d="M2 7H32M24 7L32 1M24 7L32 13" stroke="#64748B" stroke-width="1.5" fill="none"/></svg>many</span><span><svg width="34" height="14"><path d="M2 7H32M25 1V13" stroke="#64748B" stroke-width="1.5" fill="none"/></svg>one</span><span>${line("#475569", "")}relationship (sheet)</span><span>${line("#475569", "6 4")}relationship derived from Lineage</span>${S.flow ? `<span>${line("#A0A9B8", "", 3)}lineage flow (number = column links)</span>` : ""}
+      ${M.lists.layers.map(l => `<span><i style="width:12px;height:12px;border-radius:3px;background:${l.color};display:inline-block"></i>${esc(l.name)}</span>`).join("")}</div>`;
+  }
+  $("#legend").innerHTML = h;
+  $$("#legend [data-xf]").forEach(s => s.onclick = () => { const f = S.f.xf, x = s.dataset.xf; f.has(x) ? f.delete(x) : f.add(x); side(); layout(); });
+}
+function stats() {
+  const nc = [...G.shown.values()].reduce((a, c) => a + c.length, 0);
+  $("#stat").innerHTML = `<b>${G.tabs.length}</b> tables · <b>${nc}</b> fields · <b>${G.edges.length}</b> ${S.view === "lineage" ? "lineage links" : "relationships"}`;
+}
+
+/* ---------------- side panel (filters) ---------------- */
+const CLOSED = new Set(["Role", "System"]);
+function side() {
+  const cnt = (key, f) => { const m = new Map(); M.tables.forEach(t => { const v = t[key] || "(none)"; m.set(v, (m.get(v) || 0) + 1); }); return m; };
+  const chips = (fk, m, color) => [...m].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<span class="chip ${S.f[fk].has(v) ? "on" : ""}" data-f="${fk}" data-v="${esc(v)}">${color ? `<i style="background:${color(v)}"></i>` : ""}${esc(v)}<em>${n}</em></span>`).join("");
+  const xm = new Map(); M.lineage.forEach(r => { if (r.xf) xm.set(r.xf, (xm.get(r.xf) || 0) + 1); });
+  const rm = new Map(); M.lineage.forEach(r => { if (r.role) rm.set(r.role, (rm.get(r.role) || 0) + 1); });
+  const sec = (title, fk, inner) => inner ? `<div class="sec ${CLOSED.has(title) ? "closed" : ""}" data-s="${title}"><h4><span><span class="cv">▼</span>${title}</span>${S.f[fk]?.size ? `<a data-c="${fk}">clear (${S.f[fk].size})</a>` : ""}</h4><div class="chips">${inner}</div></div>` : "";
+  const lm = cnt("layer"), gm = cnt("group"), sm = cnt("system");
+  let h = sec("Layer", "layer", chips("layer", lm, v => LAYER.get(v.toLowerCase())?.color || "#9CA3AF"));
+  if (gm.size > 1 || !gm.has("(none)")) h += sec("Group", "group", chips("group", gm, v => v === "(none)" ? "#9CA3AF" : gColor(v)));
+  if (sm.size > 1) h += sec("System", "system", chips("system", sm, v => SYS.get(v.toLowerCase())?.color || "#9CA3AF"));
+  h += sec("Transformation", "xf", chips("xf", xm, v => xColor(v)));
+  h += sec("Role", "role", chips("role", rm));
+  const ts = [...M.tables].sort((a, b) => layerOrder(a) - layerOrder(b) || a.name.localeCompare(b.name));
+  h += `<div class="sec ${CLOSED.has("Tables") ? "closed" : ""}" data-s="Tables"><h4><span><span class="cv">▼</span>Tables</span>${S.tables.size ? `<a id="tclr2">clear (${S.tables.size})</a>` : ""}</h4><input id="tq" placeholder="filter list…" style="width:100%;height:28px;border:1px solid var(--line2);border-radius:6px;padding:0 8px;margin-bottom:6px"><div class="tsel">${ts.map(t => `<label data-n="${esc(t.name.toLowerCase())}" title="${esc(t.name)}"><input type="checkbox" data-t="${esc(t.id)}" ${S.tables.has(t.id) ? "checked" : ""}><i style="background:${tColor(t)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span></label>`).join("")}</div></div>`;
+  h += `<div class="sec"><h4>Options</h4>
+    <label class="tg"><input type="checkbox" id="oLinked" ${S.linkedOnly ? "checked" : ""}>Lineage: only fields with lineage</label>
+    <label class="tg"><input type="checkbox" id="oIsol" ${S.hideIsolated ? "checked" : ""}>Lineage: hide tables with no links</label>
+    <label class="tg"><input type="checkbox" id="oFlow" ${S.flow ? "checked" : ""}>Model: show lineage flow between tables</label>
+    <label class="tg"><input type="checkbox" id="oMall" ${S.modelAll ? "checked" : ""}>Model: also show tables with no links</label></div>
+    <div class="sec"><button class="btn" id="reset" style="width:100%;justify-content:center">↺ Reset filters</button></div>`;
+  $("#side").innerHTML = h;
+  $$("#side .sec[data-s] > h4").forEach(hh => hh.onclick = ev => { if (ev.target.tagName === "A") return; const sc = hh.parentElement, k = sc.dataset.s; sc.classList.toggle("closed"); sc.classList.contains("closed") ? CLOSED.add(k) : CLOSED.delete(k); });
+  $$("#side [data-f]").forEach(c => c.onclick = () => { const s = S.f[c.dataset.f], v = c.dataset.v; s.has(v) ? s.delete(v) : s.add(v); side(); refresh(); });
+  $$("#side [data-c]").forEach(c => c.onclick = () => { S.f[c.dataset.c].clear(); side(); refresh(); });
+  $$("#side .tsel input").forEach(i => i.onchange = () => { i.checked ? S.tables.add(i.dataset.t) : S.tables.delete(i.dataset.t); side(); refresh(); });
+  $("#tq").oninput = e => { const q = e.target.value.toLowerCase(); $$("#side .tsel label").forEach(l => l.style.display = l.dataset.n.includes(q) ? "" : "none"); };
+  $("#tclr2") && ($("#tclr2").onclick = () => { S.tables.clear(); side(); refresh(); });
+  $("#oLinked").onchange = e => { S.linkedOnly = e.target.checked; refresh(); };
+  $("#oIsol").onchange = e => { S.hideIsolated = e.target.checked; refresh(); };
+  $("#oMall").onchange = e => { S.modelAll = e.target.checked; refresh(); };
+  $("#oFlow").onchange = e => { S.flow = e.target.checked; refresh(); };
+  $("#reset").onclick = () => { Object.values(S.f).forEach(s => s.clear()); S.tables.clear(); S.linkedOnly = S.hideIsolated = false; S.trace = null; S.iso = false; S.sel = null; closeDr(); side(); refresh(); };
+}
+function refresh() { if (S.view === "lineage" || S.view === "model") layout(); else if (S.view === "grid") grid(); else checks(); }
+
+/* ---------------- drawer ---------------- */
+function openDr() { $("#dr").classList.add("on"); }
+function closeDr() { $("#dr").classList.remove("on"); }
+$("#dx").onclick = () => { closeDr(); S.trace = null; S.iso = false; S.sel = null; if (G) { G.tr = null; } refresh(); };
+window.__go = (tid, cid) => { if (S.view !== "lineage") setView("lineage", true); S.trace = ck(tid, cid); S.iso = false; S.sel = null; openCol(tid, cid); layout().then(() => center(tid)); };
+const xchip = x => `<span class="xf" style="color:${xColor(x)};border-color:${xColor(x)}55;background:${xColor(x)}12">${esc(x || "—")}</span>`;
+function lrow(r, dir) {
+  const other = dir === "in" ? (r.st ? `<a onclick="__go('${esc(r.st)}','${esc(r.sc)}')">${esc(T.get(r.st)?.name || r.st)}.${esc(T.get(r.st)?.colMap.get(r.sc)?.name || r.sc)}</a>` : `<i style="color:var(--ink3)">no source column</i>`)
+    : `<a onclick="__go('${esc(r.tt)}','${esc(r.tc)}')">${esc(T.get(r.tt)?.name || r.tt)}.${esc(T.get(r.tt)?.colMap.get(r.tc)?.name || r.tc)}</a>`;
+  return `<div class="lr"><div class="top">${xchip(r.xf)}${r.role ? `<span class="role">${esc(r.role)}${r.prio ? " · " + esc(r.prio) : ""}</span>` : ""}${other}</div>${r.rule ? `<div class="rule">${esc(r.rule)}</div>` : ""}${r.note ? `<div class="rule" style="color:#b45309">${esc(r.note)}</div>` : ""}</div>`;
+}
+function openCol(tid, cid) {
+  const t = T.get(tid), c = t.colMap.get(cid); if (!c) return;
+  $("#dr").style.setProperty("--dc", tColor(t));
+  $("#dcr").textContent = t.name; $("#dt").textContent = c.name;
+  $("#ds").innerHTML = [c.pk && '<span class="lv warn">PK</span>', c.bk && '<span class="lv info">BK</span>', FK.has(ck(tid, cid)) && '<span class="lv warn">FK</span>', c.pii && '<span class="lv error">PII</span>', c.hist && `<span class="lv info">${esc(c.hist)}</span>`, c.implicit && '<span class="lv info">not described on Columns sheet</span>'].filter(Boolean).join(" ");
+  const ord = r => (r.role === "Primary" ? 0 : r.role === "Fallback" ? 1 : 2) * 100 + (+r.prio || 50);
+  const ins = M.lineage.filter(r => r.tt === tid && r.tc === cid).sort((a, b) => ord(a) - ord(b));
+  const outs = M.lineage.filter(r => r.st === tid && r.sc === cid);
+  const rels = M.relationships.filter(r => (r.ft === tid && r.fc === cid) || (r.tt === tid && r.tc === cid));
+  let h = `<dl class="kv">${[["Business name", c.bn], ["Description", c.desc], ["Data type", c.type], ["Not null", c.nn ? "Yes" : ""], ["Layer", t.layer], ["Table", t.description]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`;
+  h += `<h5>Comes from · ${ins.length}</h5>` + (ins.length ? ins.map(r => lrow(r, "in")).join("") : `<div style="color:var(--ink3)">No lineage rows.</div>`);
+  if (outs.length) h += `<h5>Feeds · ${outs.length}</h5>` + outs.map(r => lrow(r, "out")).join("");
+  if (rels.length) h += `<h5>Relationships</h5>` + rels.map(r => `<div class="lr">${esc(T.get(r.ft)?.name)}.${esc(r.fc)} → ${esc(T.get(r.tt)?.name)}.${esc(r.tc)} <span class="role">${esc(r.card)}</span>${r.derived ? ' <span class="role">derived from lineage</span>' : ""}<div class="rule">${esc(r.name)}</div></div>`).join("");
+  $("#db").innerHTML = h; openDr();
+}
+function openTable(tid) {
+  const t = T.get(tid);
+  $("#dr").style.setProperty("--dc", tColor(t));
+  $("#dcr").textContent = [t.layer, t.database, t.group].filter(Boolean).join(" · "); $("#dt").textContent = t.name; $("#ds").innerHTML = "";
+  const ins = new Map(), outs = new Map();
+  M.lineage.forEach(r => { if (r.tt === tid && r.st && r.st !== tid) ins.set(r.st, (ins.get(r.st) || 0) + 1); if (r.st === tid && r.tt !== tid) outs.set(r.tt, (outs.get(r.tt) || 0) + 1); });
+  let h = `<dl class="kv">${[["Description", t.description], ["System", t.system], ["Group", t.group], ["Fields", String(t.columns.length)]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`;
+  if (ins.size) h += `<h5>Reads from</h5>` + [...ins].map(([x, n]) => `<div class="lr">${esc(T.get(x)?.name || x)} <span class="role">${n} links</span></div>`).join("");
+  if (outs.size) h += `<h5>Feeds</h5>` + [...outs].map(([x, n]) => `<div class="lr">${esc(T.get(x)?.name || x)} <span class="role">${n} links</span></div>`).join("");
+  h += `<h5>Fields</h5>` + t.columns.map(c => `<div class="lr" style="cursor:pointer" onclick="__go('${esc(tid)}','${esc(c.id)}')"><b style="font-family:var(--mono)">${esc(c.name)}</b> <span style="color:var(--ink3)">${esc(c.type)}</span>${c.bn ? `<div class="rule">${esc(c.bn)}</div>` : ""}</div>`).join("");
+  $("#db").innerHTML = h; openDr();
+}
+
+/* ---------------- grid & checks ---------------- */
+let GS = { k: null, d: 1, q: "" };
+function gridRows() {
+  let rows = M.lineage.filter(r => linPass(r) && tablePass(T.get(r.tt)) && (!r.st || tablePass(T.get(r.st))));
+  if (GS.q) rows = rows.filter(r => Object.values(r).join(" ").toLowerCase().includes(GS.q));
+  if (GS.k) rows = [...rows].sort((a, b) => String(a[GS.k] ?? "").localeCompare(String(b[GS.k] ?? ""), undefined, { numeric: true }) * GS.d);
+  return rows;
+}
+const GCOLS = [["tt", "Target table"], ["tc", "Target column"], ["st", "Source table"], ["sc", "Source column"], ["xf", "Transformation"], ["role", "Role"], ["prio", "Priority"], ["rule", "Rule"], ["note", "Note"]];
+function grid() {
+  const rows = gridRows();
+  $("#grid").innerHTML = `<div class="gbar"><input id="gq" placeholder="Search rows…" value="${esc(GS.q)}"><span style="color:var(--ink3)">${rows.length} of ${M.lineage.length} lineage rows · uses the filters on the left · click a row to trace it</span></div>
+  <div class="scroll"><table class="g"><thead><tr>${GCOLS.map(([k, l]) => `<th data-k="${k}">${l}${GS.k === k ? (GS.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(r => `<tr data-i="${r.i}"><td class="m">${esc(T.get(r.tt)?.name)}</td><td class="m">${esc(T.get(r.tt)?.colMap.get(r.tc)?.name || r.tc)}</td><td class="m">${esc(T.get(r.st)?.name || "")}</td><td class="m">${esc(T.get(r.st)?.colMap.get(r.sc)?.name || r.sc)}</td><td>${xchip(r.xf)}</td><td>${esc(r.role)}</td><td>${esc(r.prio)}</td><td>${esc(r.rule)}</td><td>${esc(r.note)}</td></tr>`).join("")}</tbody></table></div>`;
+  const q = $("#gq"); q.oninput = () => { GS.q = q.value.toLowerCase(); const pos = q.selectionStart; grid(); const n = $("#gq"); n.focus(); n.setSelectionRange(pos, pos); };
+  $$("#grid th").forEach(th => th.onclick = () => { GS = { ...GS, k: th.dataset.k, d: GS.k === th.dataset.k ? -GS.d : 1 }; grid(); });
+  $$("#grid tbody tr").forEach(tr => tr.onclick = () => { const r = M.lineage[+tr.dataset.i]; __go(r.tt, r.tc); });
+}
+function checks() {
+  const lv = { error: 0, warn: 1, info: 2 };
+  const is = [...M.issues].sort((a, b) => lv[a.level] - lv[b.level]);
+  $("#checks").innerHTML = `<div class="gbar"><b>${is.filter(i => i.level === "error").length}</b> errors · <b>${is.filter(i => i.level === "warn").length}</b> warnings · <b>${is.filter(i => i.level === "info").length}</b> info <span style="color:var(--ink3)">— found when the HTML was built from ${esc(M.sources.join(", "))}</span></div>
+  <div class="scroll">${is.length ? `<table class="g"><thead><tr><th>Level</th><th>Sheet</th><th>Row</th><th>Finding</th></tr></thead><tbody>${is.map(i => `<tr><td><span class="lv ${i.level}">${i.level}</span></td><td>${esc(i.sheet)}</td><td>${esc(i.row)}</td><td>${esc(i.msg)}</td></tr>`).join("")}</tbody></table>` : `<div style="padding:40px;color:var(--ink3)">No findings - the workbook is consistent.</div>`}</div>`;
+}
+
+/* ---------------- exports ---------------- */
+function dl(n, d, t) { const b = d instanceof Blob ? d : new Blob([d], { type: t }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const day = () => new Date().toISOString().slice(0, 10);
+function svgText() {
+  const b = bounds(), pad = 30, W = b.x1 - b.x0 + 2 * pad, H = b.y1 - b.y0 + 2 * pad;
+  const c = svg.cloneNode(true); c.querySelector("#vp").setAttribute("transform", `translate(${pad - b.x0},${pad - b.y0})`); c.querySelector("#vp").classList.remove("dim");
+  c.setAttribute("width", W); c.setAttribute("height", H); c.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const css = [...document.styleSheets[0].cssRules].map(r => r.cssText).filter(t => /^\.(t-|c-|more|edge|e-hit|gbox|glbl|row|tbl)/.test(t)).join("\n").replace(/var\(--mono\)/g, 'Consolas,monospace').replace(/var\(--font\)/g, 'Segoe UI,Arial').replace(/var\(--accent\)/g, '#F36B1D');
+  const st = document.createElementNS(NS, "style"); st.textContent = css; c.insertBefore(st, c.firstChild);
+  const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", "#ffffff"); c.insertBefore(bg, c.querySelector("#vp"));
+  return { s: new XMLSerializer().serializeToString(c), W, H };
+}
+function exPNG() { const { s, W, H } = svgText(), k = Math.min(2, 14000 / Math.max(W, H)); const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k; const x = cv.getContext("2d"); x.scale(k, k); x.drawImage(img, 0, 0); cv.toBlob(b => dl(`lineage_${S.view}_${day()}.png`, b)); }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); }
+function exDBML(withLineage) {
+  const n = s => /^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$/i.test(s) ? s : `"${String(s).replace(/"/g, "")}"`, ty = s => { s = (s || "varchar").toLowerCase(); return /^[a-z0-9_]+(\(\d+(,\d+)?\))?$/.test(s) ? s : `"${s}"`; };
+  const nt = s => `'${String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\s+/g, " ").slice(0, 300)}'`;
+  const tabs = M.tables.filter(tablePass); const ids = new Set(tabs.map(t => t.id));
+  let o = `// ${M.title} - ${new Date().toLocaleString()}\n\n`;
+  const srcOf = (tid, cid) => M.lineage.filter(r => r.tt === tid && r.tc === cid).map(r => r.st ? `${r.xf} from ${T.get(r.st)?.name}.${r.sc}${r.role && r.role !== "Primary" ? " (" + r.role + ")" : ""}` : `${r.xf}${r.rule ? ": " + r.rule : ""}`);
+  tabs.forEach(t => { o += `Table ${n(t.name)} [headercolor: ${tColor(t)}] {\n` + t.columns.map(c => { const lin = withLineage ? srcOf(t.id, c.id) : []; const a = [c.pk && "pk", c.nn && "not null", (c.bn || c.desc || lin.length) && "note: " + nt([c.bn, c.desc, lin.length ? "Lineage: " + lin.join("; ") : ""].filter(Boolean).join(" - "))].filter(Boolean); return `  ${n(c.name)} ${ty(c.type)}${a.length ? " [" + a.join(", ") + "]" : ""}`; }).join("\n") + (t.description ? `\n  Note: ${nt(t.description)}` : "") + "\n}\n\n"; });
+  M.relationships.filter(r => ids.has(r.ft) && ids.has(r.tt)).forEach(r => { const op = { "n-1": ">", "1-n": "<", "1-1": "-", "n-n": "<>" }[r.card] || ">"; o += `Ref: ${n(T.get(r.ft).name)}.${n(T.get(r.ft).colMap.get(r.fc).name)} ${op} ${n(T.get(r.tt).name)}.${n(T.get(r.tt).colMap.get(r.tc).name)}${r.derived ? " // derived from lineage" : ""}\n`; });
+  if (withLineage) {
+    o += `\n// ---- lineage: source column -> target column (colour = transformation; colours need a dbdiagram Pro plan) ----\n`;
+    let i = 0; const seen = new Set();
+    const pair = (a, b, c, d) => [a + "." + b, c + "." + d].sort().join("|");   // dbdiagram refuses two refs with the same endpoints
+    M.relationships.filter(r => ids.has(r.ft) && ids.has(r.tt)).forEach(r => seen.add(pair(r.ft, r.fc, r.tt, r.tc)));
+    M.lineage.filter(r => r.st && r.st !== r.tt && ids.has(r.st) && ids.has(r.tt) && linPass(r)).forEach(r => {
+      const k = pair(r.st, r.sc, r.tt, r.tc); if (seen.has(k)) return; seen.add(k); i++;
+      o += `Ref lin_${i}_${String(r.xf || "link").replace(/\W+/g, "_").toLowerCase()}: ${n(T.get(r.st).name)}.${n(T.get(r.st).colMap.get(r.sc).name)} < ${n(T.get(r.tt).name)}.${n(T.get(r.tt).colMap.get(r.tc).name)} [color: ${xColor(r.xf)}] // ${r.xf}${r.role ? " / " + r.role : ""}${r.rule ? " - " + r.rule.replace(/\s+/g, " ").slice(0, 120) : ""}\n`;
+    });
+  }
+  const gs = new Map(); tabs.forEach(t => { if (t.group) { if (!gs.has(t.group)) gs.set(t.group, []); gs.get(t.group).push(t.name); } });
+  gs.forEach((ts, g) => { o += `\nTableGroup ${n(g.replace(/\W+/g, "_"))} {\n${ts.map(t => "  " + n(t)).join("\n")}\n}\n`; });
+  dl(`${withLineage ? "model_lineage" : "model"}_${day()}.dbml`, o, "text/plain");
+}
+function exCSV() { const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; dl(`lineage_${day()}.csv`, "﻿" + GCOLS.map(c => q(c[1])).join(",") + "\n" + gridRows().map(r => GCOLS.map(([k]) => q(k === "tt" || k === "st" ? T.get(r[k])?.name : r[k])).join(",")).join("\n"), "text/csv"); }
+$("#bX").onclick = e => { e.stopPropagation(); $("#mx").classList.toggle("open"); };
+document.addEventListener("click", () => $("#mx").classList.remove("open"));
+$$("#mx [data-x]").forEach(b => b.onclick = () => { const x = b.dataset.x; if ((x === "svg" || x === "png") && !(S.view === "lineage" || S.view === "model")) setView("lineage"); setTimeout(() => ({ svg: () => dl(`lineage_${S.view}_${day()}.svg`, svgText().s, "image/svg+xml"), png: exPNG, dbml: () => exDBML(false), dbml2: () => exDBML(true), csv: exCSV })[x](), 50); });
+
+/* ---------------- wiring ---------------- */
+function setView(v, noLayout) {
+  S.view = v; $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#vD").classList.toggle("on", v === "lineage" || v === "model"); $("#vG").classList.toggle("on", v === "grid"); $("#vC").classList.toggle("on", v === "checks");
+  if (v === "model") { S.trace = null; S.iso = false; }
+  if (!noLayout) { S.sel = null; closeDr(); }
+  if (!noLayout) refresh();
+}
+$$("#tabs button").forEach(b => b.onclick = () => setView(b.dataset.v));
+$$("#disp button").forEach(b => b.onclick = () => { S.disp = b.dataset.d; $$("#disp button").forEach(x => x.classList.toggle("on", x === b)); refresh(); });
+$("#zi").onclick = () => zoom(1.25); $("#zo").onclick = () => zoom(.8); $("#zf").onclick = fit; $("#lay").onclick = () => layout();
+$$("#trace [data-dir]").forEach(b => b.onclick = () => { S.dir = b.dataset.dir; S.iso ? layout() : (G.tr = traceSet(), applyHL()); });
+$$("#trace [data-dp]").forEach(b => b.onclick = () => { S.depth = +b.dataset.dp; S.iso ? layout() : (G.tr = traceSet(), applyHL()); });
+$("#iso").onclick = () => { S.iso = !S.iso; layout(); };
+$("#tclr").onclick = () => { S.trace = null; S.iso = false; closeDr(); layout(); };
+$("#bF").onclick = () => { $("#main").classList.toggle("nof"); setTimeout(() => { if (G) mini(); }, 50); };
+$("#findList").innerHTML = M.tables.flatMap(t => [`<option value="${esc(t.name)}">`, ...t.columns.map(c => `<option value="${esc(t.name + "." + c.name)}">`)]).join("");
+$("#find").onchange = e => {
+  const v = e.target.value.trim().toLowerCase(); e.target.value = "";
+  const t = M.tables.find(t => t.name.toLowerCase() === v);
+  if (t) { if (!(S.view === "lineage" || S.view === "model")) setView("lineage", true); S.sel = t.id; S.trace = null; openTable(t.id); if (!G || !G.pos.has(t.id)) { S.tables.clear(); Object.values(S.f).forEach(s => s.clear()); side(); layout().then(() => { center(t.id); applyHL(); }); } else { center(t.id); applyHL(); } return; }
+  const tc = M.tables.flatMap(t => t.columns.map(c => [t, c])).find(([t, c]) => (t.name + "." + c.name).toLowerCase() === v);
+  if (tc) __go(tc[0].id, tc[1].id);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.key === "/") { e.preventDefault(); $("#find").focus(); }
+  else if (e.key === "Escape") { S.trace = null; S.sel = null; closeDr(); if (S.iso) { S.iso = false; layout(); } else if (G) { G.tr = null; applyHL(); } }
+  else if (e.key === "+" || e.key === "=") zoom(1.25); else if (e.key === "-") zoom(.8); else if (e.key === "0") fit(); else if (e.key.toLowerCase() === "l") layout();
+});
+addEventListener("resize", () => G && mini());
+const ne = M.issues.filter(i => i.level === "error").length, nw = M.issues.filter(i => i.level === "warn").length;
+$("#nC").textContent = ne || nw || ""; $("#nC").classList.toggle("err", !!ne);
+$("#nG").textContent = M.lineage.length;
+$("#stamp").textContent = `${M.sources.join(", ")} · built ${M.generated}`;
+if (M.logo) { const lg = $("#logo"); lg.classList.add("img"); lg.innerHTML = `<img alt="logo" src="${M.logo}">`; }
+$$("#disp button")[0].classList.add("on");
+markers(); side(); layout();
+</script>
+</body>
+</html>

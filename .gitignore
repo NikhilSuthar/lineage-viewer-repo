@@ -1,0 +1,27 @@
+# generated output
+*_Viewer.html
+*_filled.xlsx
+*.dbml
+model*.json
+
+# Excel / Office lock files
+~$*
+
+# client logo is not committed - each user drops their own into logo/
+logo/*
+!logo/README.md
+
+# your own workbooks: keep them outside the repo, or in workbooks/ (ignored)
+workbooks/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
