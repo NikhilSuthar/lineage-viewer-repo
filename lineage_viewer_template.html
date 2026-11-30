@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>__TITLE__</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--ink:#111827;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--line2:#d1d5db;--hover:#f3f4f6;--accent:#F36B1D;--accent-soft:#fff1e8;
@@ -183,6 +184,40 @@ aside{background:#fff;border-right:1px solid var(--line)}
 .lane-lbl{letter-spacing:.16em}
 #dr{box-shadow:-14px 0 40px rgba(15,23,42,.12)}
 table.g th{background:#f7f9fc;color:#475569}
+
+/* ================= theme ================= */
+/* the page draws its own colours: stop browser "auto dark" from repainting it */
+:root{color-scheme:light only}
+body.dark{color-scheme:dark only;--bg:#0b1120;--panel:#111a2c;--ink:#e6ebf4;--ink2:#a7b2c6;--ink3:#6d7a92;--line:#1f2b42;--line2:#2b3954;--hover:#18233a;--accent-soft:rgba(243,107,29,.16)}
+body.dark aside{background:#0f1728;border-right-color:#1c2740}
+body.dark .chip{background:#141e33;border-color:#25324d;color:#c3cddd}
+body.dark .chip:hover{background:#1a2640;border-color:#33425f}
+body.dark .chip.on{background:rgba(243,107,29,.18);border-color:#F36B1D;color:#fff}
+body.dark .tsel label{color:#c3cddd}
+body.dark input:not([type=checkbox]){background:#0e1626;border-color:#2b3954;color:#e6ebf4}
+body.dark #cv{background-color:#0a1020;background-image:linear-gradient(#141d31 1px,transparent 1px),linear-gradient(90deg,#141d31 1px,transparent 1px)}
+body.dark .grp,body.dark .legend,body.dark .stat,body.dark #mini,body.dark .dd{background:#121b2e;border-color:#24314b;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+body.dark .grp button{color:#a7b2c6}body.dark .grp button:hover{background:#1a2640;color:#fff}
+.dd,.dd button{color:#0f172a}.dd small{color:#64748b}
+body.dark .dd,body.dark .dd button{color:#e6ebf4}body.dark .dd small{color:#8794ae}body.dark .dd button:hover{background:#1a2640}
+body.dark .grp button.on{background:rgba(243,107,29,.2);color:#fff}
+body.dark .legend span{color:#b7c1d3}
+body.dark .t-card{fill:#131c2f;stroke:#26334d}
+body.dark .tbl:hover .t-card{stroke:#3a4a69}
+body.dark .c-name{fill:#e2e8f0}body.dark .c-type{fill:#73809a}body.dark .more{fill:#7c88a0}
+body.dark .row.z .bg{fill:#162036}body.dark .row:hover .bg{fill:#1c2944}
+body.dark .row.lit .bg{fill:rgba(243,107,29,.16)}body.dark .row.cur .bg{fill:rgba(243,107,29,.3)}
+body.dark #gT line{stroke:#1d2840}
+body.dark .gbox{fill:rgba(17,26,44,.55)}
+body.dark .lane-sub{fill:#6d7a92}
+body.dark #dr{background:#111a2c;border-left-color:#1f2b42;box-shadow:-14px 0 40px rgba(0,0,0,.45)}
+body.dark .dh{background:linear-gradient(180deg,color-mix(in srgb,var(--dc,#F36B1D) 14%,#111a2c),#111a2c);border-bottom-color:#1f2b42}
+body.dark .lr{border-color:#24314b;background:#131d31}body.dark .lr:hover{border-color:#34446a}
+body.dark .pane,body.dark .gbar{background:#111a2c}
+body.dark table.g th{background:#162037;color:#a7b2c6;border-bottom-color:#2b3954}
+body.dark table.g td{border-bottom-color:#1f2b42}body.dark table.g tr:hover td{background:#18233a}
+body.dark #tip{background:rgba(2,6,16,.96)}
+body.dark ::-webkit-scrollbar-thumb{background:#2b3954;border-color:#0b1120}
 </style>
 </head>
 <body>
@@ -200,6 +235,7 @@ table.g th{background:#f7f9fc;color:#475569}
   <div class="find"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="find" list="findList" placeholder="Find table or table.column  ( / )"><datalist id="findList"></datalist></div>
   <div class="seg" id="disp" title="Fields shown in each table"><button data-d="all" title="Every field">All</button><button data-d="keys" title="Keys and fields that have links">Keys</button><button data-d="names" title="Table names only, one line per table pair">Tables</button></div>
+  <button class="btn" id="bTheme" title="Light / dark theme">☾</button>
   <button class="btn" id="bF">☰ Filters</button>
   <div class="menu" id="mx"><button class="btn pri" id="bX">Export ▾</button><div class="dd">
     <button data-x="svg">Diagram as SVG<small>Vector, for Word / PowerPoint</small></button>
@@ -866,6 +902,14 @@ $$("#trace [data-dir]").forEach(b => b.onclick = () => { S.dir = b.dataset.dir; 
 $$("#trace [data-dp]").forEach(b => b.onclick = () => { S.depth = +b.dataset.dp; S.iso ? layout() : (G.tr = traceSet(), applyHL()); });
 $("#iso").onclick = () => { S.iso = !S.iso; layout(); };
 $("#tclr").onclick = () => { S.trace = null; S.iso = false; closeDr(); layout(); };
+function setTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  $("#bTheme").textContent = dark ? "☀" : "☾"; $("#bTheme").title = dark ? "Switch to light theme" : "Switch to dark theme";
+  try { localStorage.setItem("lv-theme", dark ? "dark" : "light"); } catch (e) {}
+  if (G) mini();
+}
+$("#bTheme").onclick = () => setTheme(!document.body.classList.contains("dark"));
+setTheme((() => { try { return localStorage.getItem("lv-theme") === "dark"; } catch (e) { return false; } })());
 $("#bF").onclick = () => { $("#main").classList.toggle("nof"); setTimeout(() => { if (G) mini(); }, 50); };
 $("#findList").innerHTML = M.tables.flatMap(t => [`<option value="${esc(t.name)}">`, ...t.columns.map(c => `<option value="${esc(t.name + "." + c.name)}">`)]).join("");
 $("#find").onchange = e => {

@@ -9,7 +9,7 @@ model*.json
 
 # client logo is not committed - each user drops their own into logo/
 logo/*
-!logo/README.md
+!logo/.gitkeep
 
 # your own workbooks: keep them outside the repo, or in workbooks/ (ignored)
 workbooks/
